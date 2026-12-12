@@ -402,9 +402,20 @@ jobs:
         if: inputs.target == 'dev'
         uses: MinoruSekine/setup-scoop@main
 
+      - name: 'Resolve scoop dir'
+        id: resolve-scoop-dir
+        shell: pwsh
+        run: |
+          $scoopDir = if ($env:SCOOP) {
+            $env:SCOOP
+          } else {
+            "$env:USERPROFILE/scoop"
+          }
+          "path=$scoopDir" >> $env:GITHUB_OUTPUT
+
       - uses: actions/cache@v6
         with:
-          path: '~/scoop/'
+          path: ${{ steps.resolve-scoop-dir.outputs.path }}
           key: setup-scoop_ci_edge-case_${{ matrix.os }}_v1
 
   external_actions_cache_restore:
@@ -424,10 +435,23 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: 'Resolve scoop dir'
+        id: resolve-scoop-dir
+        shell: pwsh
+        run: |
+          # Resolve again
+          # because USERPROFILE may not be the same as other jobs'.
+          $scoopDir = if ($env:SCOOP) {
+            $env:SCOOP
+          } else {
+            "$env:USERPROFILE/scoop"
+          }
+          "path=$scoopDir" >> $env:GITHUB_OUTPUT
+
       - uses: actions/cache@v6
         id: cache
         with:
-          path: '~/scoop/'
+          path: ${{ steps.resolve-scoop-dir.outputs.path }}
           key: setup-scoop_ci_edge-case_${{ matrix.os }}_v1
 
       - if: steps.cache.outputs.cache-hit != 'true'
